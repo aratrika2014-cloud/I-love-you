@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Under the Same Sky</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      height: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(ellipse at bottom, #0b132b 0%, #000000 70%);
+      color: #ffffff;
+    }
+
+    .sky {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: twinkle 4s infinite ease-in-out alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.3; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1.2); }
+    }
+
+    .moon {
+      position: absolute;
+      top: 10%;
+      right: 12%;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle at 30% 30%, #fff9a5, #ffe680, #d6c17f); /* softer yellow */
+      border-radius: 50%;
+      box-shadow: 0 0 60px rgba(255, 230, 130, 0.5); /* warm glow */
+      z-index: 1;
+      animation: moonGlow 6s ease-in-out infinite alternate, moonMove 30s linear infinite;
+      overflow: hidden;
+      border: 2px solid rgba(255, 230, 130, 0.3);
+    }
+
+    .moon::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 20% 30%, rgba(200,180,150,0.4) 5%, transparent 6%),
+                  radial-gradient(circle at 70% 50%, rgba(210,190,160,0.4) 6%, transparent 7%),
+                  radial-gradient(circle at 50% 75%, rgba(190,170,140,0.4) 4%, transparent 5%),
+                  radial-gradient(circle at 40% 40%, rgba(180,160,130,0.3) 8%, transparent 9%),
+                  radial-gradient(circle at 60% 60%, rgba(190,170,140,0.3) 5%, transparent 6%);
+      background-repeat: no-repeat;
+    }
+
+    @keyframes moonGlow {
+      from { box-shadow: 0 0 40px rgba(255,230,130,0.3); }
+      to { box-shadow: 0 0 100px rgba(255,230,130,0.6); }
+    }
+
+    @keyframes moonMove {
+      0% { transform: translateX(0) translateY(0); }
+      50% { transform: translateX(-10px) translateY(5px); }
+      100% { transform: translateX(0) translateY(0); }
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 1s ease;
+    }
+
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      margin-bottom: 18px;
+    }
+
+    p {
+      font-size: 1.15rem;
+      line-height: 1.9;
+      margin-bottom: 20px;
+    }
+
+    .highlight {
+      color: #ffd6e8;
+      font-weight: 600;
+    }
+
+    .button {
+      padding: 15px 36px;
+      font-size: 1.15rem;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #ff7aa2, #ff9ac1);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      margin-top: 25px;
+    }
+
+    .button:hover {
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 18px 36px rgba(255, 122, 162, 0.5);
+    }
+
+    /* Sparkle effect */
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: radial-gradient(circle, #fffacd 0%, #ffd6e8 80%);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      animation: sparkleAnim 1s linear infinite;
+    }
+
+    @keyframes sparkleAnim {
+      0% { transform: translate(0,0) scale(0.5); opacity: 1; }
+      50% { opacity: 0.8; }
+      100% { transform: translate(var(--x), var(--y)) scale(1.2); opacity: 0; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="sky" id="sky"></div>
+  <div class="moon" id="moon"></div>
+
+  <!-- Background Music: Local MP3 -->
+  <audio id="bgMusic" src="tomake_chai.mp3" loop></audio>
+
+  <!-- PAGE 1: Intro -->
+  <div class="page" id="page1">
+    <h1>Hey Ama 🌙</h1>
+    <p>
+      This is just a small pause —<br>
+      to reflect on our last <span class="highlight">very special 2 months</span><br>
+      and the last <span class="highlight">2 years of friendship</span>.
+    </p>
+    <button class="button" id="startBtn" data-next="page2">Let's continue?</button>
+  </div>
+
+  <!-- PAGE 2: Body part 1 -->
+  <div class="page hidden" id="page2">
+    <p>
+      I know your biggest fear is losing the people you love.<br>
+      So I want to tell you this, very honestly —<br>
+      <span class="highlight">being close to you has never scared me.</span>
+    </p>
+    <p>
+      Somewhere along the way, you became my calm.<br>
+      Your presence gives me peace.<br>
+      Your hugs make everything feel lighter.
+    </p>
+    <button class="button" data-next="page3">Next</button>
+  </div>
+
+  <!-- PAGE 3: Body part 2 -->
+  <div class="page hidden" id="page3">
+    <p>
+      I don’t feel the need to rush or pretend — I just feel safe.<br>
+      I’m not asking for promises or guarantees.<br>
+      I don’t want to force a future.<br>
+      I just want us — choosing each other gently,<br>
+      talking things through,<br>
+      and staying, even when things feel uncertain.
+    </p>
+    <p>
+      I’ve always loved the moon — calm, steady, always there.<br>
+      And somewhere along the way,<br>
+      <span class="highlight">you became my moon.</span>
+    </p>
+    <button class="button" data-next="page4">Next</button>
+  </div>
+
+  <!-- PAGE 4: Proposal -->
+  <div class="page hidden" id="page4">
+    <p>
+      I’m here, Ama.<br>
+      I’m not walking away.<br>
+      And if life ever feels heavy,<br>
+      we’ll face it <span class="highlight">together</span>, not alone.
+    </p>
+    <p style="font-size:1.35rem; margin-top:20px;" id="finalQuestion">
+      So… would you be my boyfriend? 💖
+    </p>
+    <p id="hiddenLine" style="opacity:0; font-size:0.95rem; margin-top:10px; transition: opacity 1.5s ease; color:#eaeaff;">
+      Under the same sky, always.
+    </p>
+    <button class="button" onclick="alert('No matter your answer, you are deeply cherished.')">
+      💌
+    </button>
+  </div>
+
+  <script>
+    // Stars
+    const sky = document.getElementById('sky');
+    for (let i = 0; i < 120; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.animationDelay = Math.random() * 4 + 's';
+      sky.appendChild(star);
+    }
+
+    const pages = ['page1','page2','page3','page4'];
+    const startBtn = document.getElementById('startBtn');
+    const bgMusic = document.getElementById('bgMusic');
+
+    // Start button triggers page change and music
+    startBtn.addEventListener('click', () => {
+      bgMusic.play().catch(err => console.log(err)); // ensures music starts on click
+      document.getElementById('page1').classList.add('hidden');
+      document.getElementById('page2').classList.remove('hidden');
+    });
+
+    pages.slice(1).forEach(id => {
+      document.querySelector(`#${id} .button`)?.addEventListener('click', (e) => {
+        const next = e.target.getAttribute('data-next');
+        if(next){
+          document.getElementById(id).classList.add('hidden');
+          document.getElementById(next).classList.remove('hidden');
+        }
+      });
+    });
+
+    const question = document.getElementById('finalQuestion');
+    const moon = document.getElementById('moon');
+    const hiddenLine = document.getElementById('hiddenLine');
+    const page4 = document.getElementById('page4');
+
+    // Hover effect on final question
+    question.addEventListener('mouseenter', () => {
+      moon.style.boxShadow = '0 0 120px rgba(255,249,196,0.8)';
+      hiddenLine.style.opacity = '1';
+    });
+
+    question.addEventListener('mouseleave', () => {
+      moon.style.boxShadow = '0 0 60px rgba(255,230,130,0.5)';
+    });
+
+    // Sparkle effect for page 4
+    function createSparkle() {
+      const sparkle = document.createElement('div');
+      sparkle.className = 'sparkle';
+      const x = (Math.random() - 0.5) * 200 + 'px';
+      const y = (Math.random() - 0.5) * 200 + 'px';
+      sparkle.style.setProperty('--x', x);
+      sparkle.style.setProperty('--y', y);
+      page4.appendChild(sparkle);
+      setTimeout(() => page4.removeChild(sparkle), 1000);
+    }
+
+    const observer = new MutationObserver(() => {
+      if(!page4.classList.contains('hidden')) {
+        page4.sparkleInterval = setInterval(createSparkle, 300);
+      } else if(page4.sparkleInterval) {
+        clearInterval(page4.sparkleInterval);
+      }
+    });
+
+    observer.observe(page4, { attributes: true, attributeFilter: ['class'] });
+  </script>
+</body>
+</html>
